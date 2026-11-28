@@ -1,0 +1,2 @@
+# Scoop writes the manifest with CRLF line endings on the Windows runner; the repository keeps LF.
+* text=auto

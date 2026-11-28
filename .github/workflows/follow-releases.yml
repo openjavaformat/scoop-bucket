@@ -1,0 +1,109 @@
+name: Follow open-java-format releases
+
+# The manifest installs the release that its version names. Once an hour this compares it with the
+# latest release of openjavaformat/open-java-format. When a new release is out, Scoop's checkver writes
+# the new version, URL and checksum from the manifest's autoupdate block, tests.yml installs and tests
+# that manifest, and only then is it pushed to main. The release is published by then, so its download
+# links answer; the bucket needs no token but its own.
+
+on:
+  schedule:
+    - cron: '41 * * * *' # not on the hour, when GitHub's schedule queue is longest
+  workflow_dispatch:
+
+permissions: {}
+
+# Two runs at once would push the same bump twice.
+concurrency:
+  group: follow-releases
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    name: Bump to the latest release
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Bump when a new release is out
+        id: bump
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $current = (Get-Content bucket\open-java-format.json -Raw | ConvertFrom-Json).version
+          $latest = gh release view --repo openjavaformat/open-java-format --json tagName --jq .tagName
+          # The latest release is the one published last, and a fix for an older line can come out
+          # after a newer line started: only a higher version number is a bump.
+          if ([version]$latest -le [version]$current) {
+            "Already on $current; the latest release is $latest."
+            exit 0
+          }
+
+          # The runner is an administrator, and the installer refuses one without -RunAsAdmin.
+          Invoke-RestMethod https://get.scoop.sh -OutFile "$env:RUNNER_TEMP\install-scoop.ps1"
+          & "$env:RUNNER_TEMP\install-scoop.ps1" -RunAsAdmin
+          & "$(scoop prefix scoop)\bin\checkver.ps1" -App open-java-format -Dir bucket -Version $latest -Update -ThrowError
+          git diff
+          "version=$latest" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.bump.outputs.version != ''
+        with:
+          name: manifest
+          path: bucket/open-java-format.json
+          if-no-files-found: error
+
+  test:
+    name: Test
+    needs: bump
+    if: needs.bump.outputs.version != ''
+    permissions:
+      contents: read
+    # Not $/: actionlint 1.7.12 rejects that syntax.
+    uses: ./.github/workflows/tests.yml # zizmor: ignore[self-repository]
+    with:
+      manifest-artifact: manifest
+
+  push:
+    name: Push the bump
+    needs: [bump, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push to main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: manifest
+          path: bucket
+
+      # checkver wrote CRLF line endings on Windows; .gitattributes has them committed as LF.
+      - name: Commit and push
+        shell: bash -euo pipefail {0}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.bump.outputs.version }}
+        run: |
+          git diff
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --all --quiet --file - <<COMMIT
+          open-java-format $VERSION
+
+          Installs $VERSION, the latest release of openjavaformat/open-java-format.
+          Made by the "$GITHUB_WORKFLOW" workflow:
+          $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          COMMIT
+          gh auth setup-git
+          git push origin HEAD:main
