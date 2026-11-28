@@ -1,12 +1,12 @@
 {
-    "version": "21.1.1",
+    "version": "21.1.2",
     "description": "Java source code formatter",
     "homepage": "https://openjavaformat.dev",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/openjavaformat/open-java-format/releases/download/21.1.1/open-java-format-windows_x86-64.exe#/open-java-format.exe",
-            "hash": "bd64dc7bb263df45e53850951238324ff08c332ef7f5f748a151faed02ac3baa"
+            "url": "https://github.com/openjavaformat/open-java-format/releases/download/21.1.2/open-java-format-windows_x86-64.exe#/open-java-format.exe",
+            "hash": "ea3f665c58216fe75eb159b4e408e0309ba8a3b952ba9b640a9de07423f93bdb"
         }
     },
     "bin": "open-java-format.exe",
