@@ -135,7 +135,7 @@ jobs:
   build:
     name: build
     needs: [install, manifest]
-    if: ${{ !cancelled() }}
+    if: ${{ always() }} # skipped would count as passed
     runs-on: ubuntu-latest
     steps:
       - name: Check that every job passed
