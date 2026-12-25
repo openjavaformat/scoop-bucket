@@ -25,3 +25,6 @@ out, Scoop's `checkver` writes the new version, URL and checksum into the manife
 pull request is opened. It is merged by itself once [Tests](.github/workflows/tests.yml) has installed and tested the
 manifest on Windows x64 and Windows 11 on ARM, and checked that it passes Scoop's schema and that `autoupdate` gives
 it back unchanged.
+
+A pull request is merged by itself once abashev has commented `approve` on it and `build` passes,
+[as in the docs repository](https://github.com/openjavaformat/docs#merging-pull-requests).
