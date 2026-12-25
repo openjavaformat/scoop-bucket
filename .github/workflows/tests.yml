@@ -139,6 +139,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check that every job passed
+        shell: bash
         env:
           RESULTS: ${{ join(needs.*.result) }}
         run: test "$RESULTS" = success,success
