@@ -21,7 +21,10 @@ version can change the output (see [Versions](https://openjavaformat.dev/about/#
 ## How it keeps up
 
 [Follow open-java-format releases](.github/workflows/follow-releases.yml) runs once an hour. When a new release is
-out, Scoop's `checkver` writes the new version, URL and checksum into the manifest from its `autoupdate` block, the
-manifest is installed and tested on Windows x64 and Windows 11 on ARM, and only then is it pushed here.
-[Tests](.github/workflows/tests.yml) does the same for every push and pull request, and checks that the manifest
-passes Scoop's schema and that `autoupdate` gives it back unchanged.
+out, Scoop's `checkver` writes the new version, URL and checksum into the manifest from its `autoupdate` block and a
+pull request is opened. It is merged by itself once [Tests](.github/workflows/tests.yml) has installed and tested the
+manifest on Windows x64 and Windows 11 on ARM, and checked that it passes Scoop's schema and that `autoupdate` gives
+it back unchanged.
+
+A pull request is merged by itself once abashev has commented `approve` on it and `build` passes,
+[as in the docs repository](https://github.com/openjavaformat/docs#merging-pull-requests).
