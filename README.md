@@ -18,7 +18,7 @@ runs it under emulation.
 version can change the output (see [Versions](https://openjavaformat.dev/about/#versions));
 `scoop hold open-java-format` holds the installed one.
 
-`scoop uninstall open-java-format` removes the formatter, and `scoop bucket rm openjavaformat` the bucket.
+`scoop uninstall open-java-format` removes the formatter, and `scoop bucket rm openjavaformat` removes the bucket.
 
 ## How it keeps up
 
